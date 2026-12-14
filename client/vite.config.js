@@ -1,0 +1,22 @@
+import { fileURLToPath } from 'node:url';
+import { defineConfig, loadEnv } from 'vite';
+import react from '@vitejs/plugin-react';
+
+export default defineConfig(({ mode }) => {
+  const serverDirectory = fileURLToPath(new URL('../server', import.meta.url));
+  const { PORT = 4000 } = loadEnv(mode, serverDirectory, 'PORT');
+  const target = `http://127.0.0.1:${PORT}`;
+
+  return {
+    plugins: [react()],
+    server: {
+      host: 'localhost',
+      port: 5173,
+      strictPort: true,
+      proxy: {
+        '/api': target,
+        '/socket.io': { target, ws: true },
+      },
+    },
+  };
+});
